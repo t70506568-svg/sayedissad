@@ -1,0 +1,305 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body { background: transparent; }
+
+  #scene {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a2e 0%, #16213e 40%, #0f3460 70%, #533483 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 30px 80px;
+  }
+
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  .petal {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50% 0 50% 0;
+    animation: floatPetal var(--fdur, 8s) linear infinite var(--fdelay, 0s);
+    opacity: 0;
+  }
+
+  @keyframes floatPetal {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-120vh) rotate(720deg); opacity: 0; }
+  }
+
+  #title-area {
+    text-align: center;
+    margin-bottom: 50px;
+    position: relative;
+    z-index: 10;
+  }
+
+  #main-title {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 52px;
+    font-weight: 600;
+    color: #f9a8d4;
+    text-shadow: 0 0 30px rgba(249,168,212,0.6), 0 0 60px rgba(249,168,212,0.3);
+    letter-spacing: 4px;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { text-shadow: 0 0 20px rgba(249,168,212,0.5), 0 0 40px rgba(249,168,212,0.2); }
+    50% { text-shadow: 0 0 40px rgba(249,168,212,0.9), 0 0 80px rgba(249,168,212,0.5), 0 0 120px rgba(249,168,212,0.2); }
+  }
+
+  #subtitle {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.5);
+    margin-top: 10px;
+    letter-spacing: 2px;
+  }
+
+  #letter-container {
+    width: 100%;
+    max-width: 700px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .letter-line {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 22px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.85);
+    display: block;
+    min-height: 1.9em;
+    margin-bottom: 4px;
+  }
+
+  .letter-line.heading {
+    font-size: 26px;
+    font-weight: 600;
+    color: #f9a8d4;
+    margin-top: 32px;
+    margin-bottom: 8px;
+  }
+
+  .letter-line.closing {
+    font-size: 24px;
+    color: #fde68a;
+    font-weight: 500;
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #f9a8d4;
+    vertical-align: text-bottom;
+    animation: blink 0.8s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .char {
+    opacity: 0;
+    animation: fadeChar 0.05s forwards;
+  }
+
+  @keyframes fadeChar {
+    to { opacity: 1; }
+  }
+
+  #heart-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .burst-heart {
+    position: absolute;
+    font-size: 20px;
+    animation: burstFly 1.2s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes burstFly {
+    0% { transform: translate(0,0) scale(0.5); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+  }
+
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f9a8d4, #c084fc, #818cf8);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+</style>
+
+<div id="progress-bar" style="width:0%"></div>
+<div id="heart-burst"></div>
+
+<div id="scene">
+  <div id="title-area">
+    <div id="main-title">জয়া</div>
+    <div id="subtitle">তোমার জন্য একটা চিঠি</div>
+  </div>
+  <div id="letter-container"></div>
+</div>
+
+<script>
+const paragraphs = [
+  { type: 'heading', text: 'প্রিয় জয়া' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তুমি আমার জীবনের সবচেয়ে শান্ত জায়গা।' },
+  { type: 'normal', text: 'দিন যতই খারাপ যাক, মানুষের কথা যতই কষ্ট দিক, পৃথিবী যতই এলোমেলো লাগুক — তোমার একটা "কেমন আছো" আমার পুরো দিন বদলে দেয়। তোমার সাথে কথা বললেই মনে হয় আমি নিরাপদ কোথাও আছি।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তোমার হাসিটা আমার কাছে পৃথিবীর সবচেয়ে সুন্দর জিনিস। তুমি যখন হাসো তখন মনে হয় সব দুঃখ কয়েক সেকেন্ডের জন্য হারিয়ে যায়। তোমার হাসির জন্য হাজারবার বাঁচতে ইচ্ছা করে।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তুমি আমার জীবনের অভ্যাস হয়ে গেছো। সকালে ঘুম থেকে উঠলে তোমার কথা মনে পড়ে, রাতে ঘুমাতে যাওয়ার আগে তোমার কথাই ভাবি।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তোমার ছোট ছোট অভিমানও আমার কাছে মিষ্টি লাগে। তোমার অভিমান ভাঙাতে আমার ভালো লাগে কারণ তখন তোমাকে আরও কাছের মানুষ মনে হয়।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তুমি আমাকে বদলে দিয়েছো। তোমার আসার পর আমি শিখেছি কাউকে মন থেকে ভালোবাসা কাকে বলে — কারো হাসির জন্য নিজের মন খারাপ ভুলে যাওয়া।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তুমি আমার স্বপ্নের ভেতরে চলে এসেছো। তোমার সাথে বৃষ্টি দেখার কল্পনা করি, তোমাকে নিয়ে ছোট ছোট সুখী মুহূর্তের কল্পনা করি।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তোমার কাছে আমি নিজেকে লুকাতে হয় না। তোমার সামনে আমি একদম সত্যিকারের আমি হয়ে থাকতে পারি — এই স্বস্তিটা সবাই দেয় না।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'আমি তোমাকে ভালোবাসি কারণ তুমি না থাকলে আমি অসম্পূর্ণ লাগি। তুমি থাকলে সাধারণ দিনও সুন্দর লাগে।' },
+  { type: 'heading', text: '✦' },
+  { type: 'normal', text: 'হাজার মানুষের ভিড়েও আমি তোমাকেই খুঁজি — কারণ আমার মন জানে তার শান্তি কোথায়।' },
+  { type: 'closing', text: 'আমি তোমাকে ভালোবাসি' },
+  { type: 'closing', text: 'অনেক বেশি। প্রতিদিনের চেয়েও বেশি।' },
+  { type: 'closing', text: 'কথার চেয়েও বেশি। নিজের থেকেও বেশি। ❤️' },
+];
+
+function createStars() {
+  const scene = document.getElementById('scene');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${2 + Math.random()*4}s;
+      --delay:${Math.random()*4}s;
+    `;
+    scene.appendChild(s);
+  }
+}
+
+function createPetals() {
+  const scene = document.getElementById('scene');
+  const colors = ['#f9a8d4','#c084fc','#818cf8','#fde68a','#fb7185'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    p.style.cssText = `
+      background:${c};
+      left:${Math.random()*100}%;
+      bottom:-20px;
+      --fdur:${6+Math.random()*8}s;
+      --fdelay:${Math.random()*10}s;
+    `;
+    scene.appendChild(p);
+  }
+}
+
+function spawnHearts(x, y) {
+  const burst = document.getElementById('heart-burst');
+  const symbols = ['❤️','💕','💖','✨','🌸'];
+  for (let i = 0; i < 6; i++) {
+    const h = document.createElement('div');
+    h.className = 'burst-heart';
+    h.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+    const angle = (Math.PI * 2 * i) / 6 + Math.random()*0.5;
+    const dist = 60 + Math.random()*60;
+    h.style.cssText = `left:${x}px;top:${y}px;--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist - 40}px;`;
+    burst.appendChild(h);
+    setTimeout(() => h.remove(), 1300);
+  }
+}
+
+document.addEventListener('click', e => spawnHearts(e.clientX, e.clientY));
+
+const container = document.getElementById('letter-container');
+let totalChars = paragraphs.reduce((a,p) => a + p.text.length, 0);
+let typedChars = 0;
+let pIndex = 0;
+let cIndex = 0;
+let currentEl = null;
+let cursorEl = null;
+
+function nextChar() {
+  if (pIndex >= paragraphs.length) {
+    if (cursorEl) cursorEl.remove();
+    return;
+  }
+
+  const para = paragraphs[pIndex];
+
+  if (!currentEl) {
+    currentEl = document.createElement('span');
+    currentEl.className = 'letter-line ' + (para.type === 'heading' ? 'heading' : para.type === 'closing' ? 'closing' : '');
+    cursorEl = document.createElement('span');
+    cursorEl.className = 'cursor';
+    container.appendChild(currentEl);
+    currentEl.appendChild(cursorEl);
+    cIndex = 0;
+  }
+
+  if (cIndex < para.text.length) {
+    const charSpan = document.createElement('span');
+    charSpan.className = 'char';
+    charSpan.textContent = para.text[cIndex];
+    currentEl.insertBefore(charSpan, cursorEl);
+    cIndex++;
+    typedChars++;
+
+    const pct = Math.round((typedChars / totalChars) * 100);
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    const delay = para.type === 'heading' ? 80 : (para.text[cIndex-1] === ',' || para.text[cIndex-1] === '।' || para.text[cIndex-1] === '—') ? 160 : 35;
+    setTimeout(nextChar, delay);
+  } else {
+    if (cursorEl) cursorEl.remove();
+    currentEl = null;
+    pIndex++;
+
+    const br = document.createElement('br');
+    container.appendChild(br);
+
+    setTimeout(nextChar, 400);
+  }
+}
+
+createStars();
+createPetals();
+setTimeout(nextChar, 800);
+</script>
